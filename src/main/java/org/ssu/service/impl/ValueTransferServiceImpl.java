@@ -40,7 +40,7 @@ public class ValueTransferServiceImpl implements ValueTransferService {
     @Transactional(readOnly = true)
     public ValueTransferResponse getById(Integer id) {
         ValueTransferProjection projection = valueTransferRepository.findValueTransferById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Value transfer with id " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Передача с ID " + id + " не найдена."));
         return valueTransferMapper.toResponse(projection);
     }
 
@@ -58,16 +58,20 @@ public class ValueTransferServiceImpl implements ValueTransferService {
 
     private void validateResponsiblePersonExists(Integer responsiblePersonId) {
         if (responsiblePersonId != null && !responsiblePersonRepository.existsResponsiblePerson(responsiblePersonId)) {
-            throw new ResourceNotFoundException("Responsible person with id " + responsiblePersonId + " not found");
+            throw new ResourceNotFoundException("Ответственное лицо с ID " + responsiblePersonId + " не найдено.");
         }
     }
 
     private void validateMaterialValueExists(Integer materialValueId, Integer responsiblePersonId) {
         if (!materialValueRepository.existsMaterialValueAndResponsiblePersonId(materialValueId, responsiblePersonId)) {
-            if(materialValueRepository.existsMaterialValue(materialValueId)) {
-                throw new ResourceNotFoundException("ResponsiblePerson with id: " + responsiblePersonId + " not owner material value with id " + materialValueId);
+            if (materialValueRepository.existsMaterialValue(materialValueId)) {
+                String message = responsiblePersonId == null
+                        ? "Укажите отправителя (fromResponsiblePersonId) для материальной ценности с ID " + materialValueId + "."
+                        : "Ответственное лицо с ID " + responsiblePersonId
+                                + " не числится ответственным за материальную ценность с ID " + materialValueId + ".";
+                throw new ResourceNotFoundException(message);
             }
-            throw new ResourceNotFoundException("Material value with id " + materialValueId + " not found");
+            throw new ResourceNotFoundException("Материальная ценность с ID " + materialValueId + " не найдена.");
         }
     }
 }

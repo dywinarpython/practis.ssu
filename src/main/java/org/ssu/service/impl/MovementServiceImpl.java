@@ -41,7 +41,7 @@ public class MovementServiceImpl implements MovementService {
     @Transactional(readOnly = true)
     public MovementResponse getById(Integer id) {
         MovementProjection projection = movementRepository.findMovementById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Movement with id " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Движение с ID " + id + " не найдено."));
         return movementMapper.toResponse(projection);
     }
 
@@ -62,13 +62,13 @@ public class MovementServiceImpl implements MovementService {
 
     private void validateWarehouseExists(Integer warehouseId) {
         if (!warehouseRepository.existsWarehouse(warehouseId)) {
-            throw new ResourceNotFoundException("Warehouse with id " + warehouseId + " not found");
+            throw new ResourceNotFoundException("Склад с ID " + warehouseId + " не найден.");
         }
     }
 
     private void validateMaterialValueExists(Integer materialValueId) {
         if (!materialValueRepository.existsMaterialValue(materialValueId)) {
-            throw new ResourceNotFoundException("Material value with id " + materialValueId + " not found");
+            throw new ResourceNotFoundException("Материальная ценность с ID " + materialValueId + " не найдена.");
         }
     }
 }

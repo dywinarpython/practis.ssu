@@ -41,7 +41,7 @@ public class ResponsiblePersonServiceImpl implements ResponsiblePersonService {
     @Transactional(readOnly = true)
     public ResponsiblePersonResponse getById(Integer id) {
         ResponsiblePersonProjection projection = responsiblePersonRepository.findResponsiblePersonById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Responsible person with id " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Ответственное лицо с ID " + id + " не найдено."));
         return responsiblePersonMapper.toResponse(projection);
     }
 
@@ -57,7 +57,7 @@ public class ResponsiblePersonServiceImpl implements ResponsiblePersonService {
     @Transactional
     public ResponsiblePersonResponse update(Integer id, ResponsiblePersonUpdateRequest request) {
         if (!responsiblePersonRepository.existsResponsiblePerson(id)) {
-            throw new ResourceNotFoundException("Responsible person with id " + id + " not found");
+            throw new ResourceNotFoundException("Ответственное лицо с ID " + id + " не найдено.");
         }
         responsiblePersonRepository.updateResponsiblePerson(
                 id, request.getLastName(), request.getFirstName(), request.getPosition(), request.getPhone());
@@ -68,7 +68,7 @@ public class ResponsiblePersonServiceImpl implements ResponsiblePersonService {
     @Transactional
     public ResponsiblePersonResponse patch(Integer id, ResponsiblePersonPatchRequest request) {
         ResponsiblePersonProjection existing = responsiblePersonRepository.findResponsiblePersonById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Responsible person with id " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Ответственное лицо с ID " + id + " не найдено."));
 
         String lastName = request.getLastName() != null ? request.getLastName() : existing.getLastName();
         String firstName = request.getFirstName() != null ? request.getFirstName() : existing.getFirstName();
@@ -83,10 +83,10 @@ public class ResponsiblePersonServiceImpl implements ResponsiblePersonService {
     @Transactional
     public void delete(Integer id) {
         if (!responsiblePersonRepository.existsResponsiblePerson(id)) {
-            throw new ResourceNotFoundException("Responsible person with id " + id + " not found");
+            throw new ResourceNotFoundException("Ответственное лицо с ID " + id + " не найдено.");
         }
         if (responsiblePersonRepository.existsMaterialValuesByResponsiblePersonId(id)) {
-            throw new ConflictException("Responsible person cannot be deleted because material values are assigned");
+            throw new ConflictException("Нельзя удалить ответственное лицо, пока за ним закреплены материальные ценности.");
         }
         responsiblePersonRepository.deleteResponsiblePerson(id);
     }
@@ -95,7 +95,7 @@ public class ResponsiblePersonServiceImpl implements ResponsiblePersonService {
     @Transactional(readOnly = true)
     public List<MaterialValueResponse> getMaterialValues(Integer id) {
         if (!responsiblePersonRepository.existsResponsiblePerson(id)) {
-            throw new ResourceNotFoundException("Responsible person with id " + id + " not found");
+            throw new ResourceNotFoundException("Ответственное лицо с ID " + id + " не найдено.");
         }
         return responsiblePersonRepository.findMaterialValuesByResponsiblePersonId(id).stream()
                 .map(materialValueMapper::toResponse)
