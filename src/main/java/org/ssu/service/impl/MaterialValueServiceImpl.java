@@ -49,7 +49,7 @@ public class MaterialValueServiceImpl implements MaterialValueService {
     @Transactional(readOnly = true)
     public MaterialValueResponse getById(Integer id) {
         MaterialValueProjection projection = materialValueRepository.findMaterialValueById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Material value with id " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Материальная ценность с ID " + id + " не найдена."));
         return materialValueMapper.toResponse(projection);
     }
 
@@ -73,7 +73,7 @@ public class MaterialValueServiceImpl implements MaterialValueService {
     @Transactional
     public MaterialValueResponse update(Integer id, MaterialValueUpdateRequest request) {
         if (!materialValueRepository.existsMaterialValue(id)) {
-            throw new ResourceNotFoundException("Material value with id " + id + " not found");
+            throw new ResourceNotFoundException("Материальная ценность с ID " + id + " не найдена.");
         }
         materialValueRepository.updateMaterialValue(
                 id, request.getName(), request.getCategory(), request.getCost(),
@@ -85,7 +85,7 @@ public class MaterialValueServiceImpl implements MaterialValueService {
     @Transactional
     public MaterialValueResponse patch(Integer id, MaterialValuePatchRequest request) {
         MaterialValueProjection existing = materialValueRepository.findMaterialValueById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Material value with id " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Материальная ценность с ID " + id + " не найдена."));
 
         String name = request.getName() != null ? request.getName() : existing.getName();
         String category = request.getCategory() != null ? request.getCategory() : existing.getCategory();
@@ -100,7 +100,7 @@ public class MaterialValueServiceImpl implements MaterialValueService {
     @Transactional
     public void delete(Integer id) {
         if (!materialValueRepository.existsMaterialValue(id)) {
-            throw new ResourceNotFoundException("Material value with id " + id + " not found");
+            throw new ResourceNotFoundException("Материальная ценность с ID " + id + " не найдена.");
         }
         materialValueRepository.deleteMaterialValue(id);
     }
@@ -109,7 +109,7 @@ public class MaterialValueServiceImpl implements MaterialValueService {
     @Transactional(readOnly = true)
     public List<MovementResponse> getMovements(Integer id) {
         if (!materialValueRepository.existsMaterialValue(id)) {
-            throw new ResourceNotFoundException("Material value with id " + id + " not found");
+            throw new ResourceNotFoundException("Материальная ценность с ID " + id + " не найдена.");
         }
         return materialValueRepository.findMovementsByMaterialValueId(id).stream()
                 .map(movementMapper::toResponse)
@@ -120,7 +120,7 @@ public class MaterialValueServiceImpl implements MaterialValueService {
     @Transactional(readOnly = true)
     public List<ValueTransferResponse> getTransfers(Integer id) {
         if (!materialValueRepository.existsMaterialValue(id)) {
-            throw new ResourceNotFoundException("Material value with id " + id + " not found");
+            throw new ResourceNotFoundException("Материальная ценность с ID " + id + " не найдена.");
         }
         return materialValueRepository.findTransfersByMaterialValueId(id).stream()
                 .map(valueTransferMapper::toResponse)
@@ -129,13 +129,13 @@ public class MaterialValueServiceImpl implements MaterialValueService {
 
     private void validateResponsiblePersonExists(Integer responsiblePersonId) {
         if (responsiblePersonId != null && !responsiblePersonRepository.existsResponsiblePerson(responsiblePersonId)) {
-            throw new ResourceNotFoundException("Responsible person with id " + responsiblePersonId + " not found");
+            throw new ResourceNotFoundException("Ответственное лицо с ID " + responsiblePersonId + " не найдено.");
         }
     }
 
     private void validateResponsibleWarehouseExists(Integer warehouseId) {
         if (warehouseId != null && !warehouseRepository.existsWarehouse(warehouseId)) {
-            throw new ResourceNotFoundException("Warehouse with id " + warehouseId + " not found");
+            throw new ResourceNotFoundException("Склад с ID " + warehouseId + " не найден.");
         }
     }
 }

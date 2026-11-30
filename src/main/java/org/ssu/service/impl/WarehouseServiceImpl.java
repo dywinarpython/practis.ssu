@@ -39,7 +39,7 @@ public class WarehouseServiceImpl implements WarehouseService {
     @Transactional(readOnly = true)
     public WarehouseResponse getById(Integer id) {
         WarehouseProjection projection = warehouseRepository.findWarehouseById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Warehouse with id " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Склад с ID " + id + " не найден."));
         return warehouseMapper.toResponse(projection);
     }
 
@@ -60,7 +60,7 @@ public class WarehouseServiceImpl implements WarehouseService {
     @Transactional
     public WarehouseResponse update(Integer id, WarehouseUpdateRequest request) {
         if (!warehouseRepository.existsWarehouse(id)) {
-            throw new ResourceNotFoundException("Warehouse with id " + id + " not found");
+            throw new ResourceNotFoundException("Склад с ID " + id + " не найден.");
         }
         warehouseRepository.updateWarehouse(id, request.getName(), request.getAddress());
         return getById(id);
@@ -70,7 +70,7 @@ public class WarehouseServiceImpl implements WarehouseService {
     @Transactional
     public WarehouseResponse patch(Integer id, WarehousePatchRequest request) {
         WarehouseProjection existing = warehouseRepository.findWarehouseById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Warehouse with id " + id + " not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Склад с ID " + id + " не найден."));
 
         String name = request.getName() != null ? request.getName() : existing.getName();
         String address = request.getAddress() != null ? request.getAddress() : existing.getAddress();
@@ -83,10 +83,10 @@ public class WarehouseServiceImpl implements WarehouseService {
     @Transactional
     public void delete(Integer id) {
         if (!warehouseRepository.existsWarehouse(id)) {
-            throw new ResourceNotFoundException("Warehouse with id " + id + " not found");
+            throw new ResourceNotFoundException("Склад с ID " + id + " не найден.");
         }
         if (warehouseRepository.existsMovementsByWarehouseId(id)) {
-            throw new ConflictException("Warehouse cannot be deleted because it has movements");
+            throw new ConflictException("Нельзя удалить склад, пока на нём числятся материальные ценности.");
         }
         warehouseRepository.deleteWarehouse(id);
     }
