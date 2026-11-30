@@ -27,6 +27,15 @@ public interface MovementRepository extends JpaRepository<Movement, Integer> {
     List<MovementProjection> findAllMovements();
 
     @Query(value = """
+            SELECT warehouse_id FROM movements
+            WHERE material_value_id = :materialValueId
+              AND movement_type = 'INCOMING' AND status = 'COMPLETED'
+            ORDER BY date DESC, movement_id DESC
+            LIMIT 1
+            """, nativeQuery = true)
+    Optional<Integer> findLastArrivalWarehouse(@Param("materialValueId") Integer materialValueId);
+
+    @Query(value = """
             SELECT
                 movement_id AS id,
                 warehouse_id AS warehouseId,

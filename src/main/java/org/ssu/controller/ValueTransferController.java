@@ -59,7 +59,7 @@ public class ValueTransferController {
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Value transfer created",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ValueTransferResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Validation failed, including from/to equal",
+            @ApiResponse(responseCode = "400", description = "Sender and recipient must be present and different",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Responsible person or material value not found",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ApiErrorResponse.class)))

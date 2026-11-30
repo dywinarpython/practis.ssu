@@ -53,7 +53,8 @@ public class MovementController {
     }
 
     @PostMapping("/movements")
-    @Operation(operationId = "createMovement", summary = "Create a new movement")
+    @Operation(operationId = "createMovement", summary = "Create a new movement",
+            description = "When the warehouse changes, the request records a departure and an arrival. A completed movement updates the current warehouse. The response is the record of the requested type.")
     @ApiResponses({
             @ApiResponse(responseCode = "201", description = "Movement created",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = MovementResponse.class))),
