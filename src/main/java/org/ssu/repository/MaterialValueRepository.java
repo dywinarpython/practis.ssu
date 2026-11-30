@@ -46,8 +46,8 @@ public interface MaterialValueRepository extends JpaRepository<MaterialValue, In
     Optional<MaterialValueProjection> findMaterialValueById(@Param("id") Integer id);
 
     @Query(value = """
-            INSERT INTO material_values(name, category, cost, status, condition, responsible_person_id)
-            VALUES (:name, :category, :cost, :status, :condition, :responsiblePersonId)
+            INSERT INTO material_values(name, category, cost, status, condition, responsible_person_id, warehouse_id)
+            VALUES (:name, :category, :cost, :status, :condition, :responsiblePersonId, :warehouseId)
             RETURNING material_value_id
             """, nativeQuery = true)
     Integer insertMaterialValue(@Param("name") String name,
@@ -55,7 +55,8 @@ public interface MaterialValueRepository extends JpaRepository<MaterialValue, In
                                  @Param("cost") BigDecimal cost,
                                  @Param("status") String status,
                                  @Param("condition") String condition,
-                                 @Param("responsiblePersonId") Integer responsiblePersonId);
+                                 @Param("responsiblePersonId") Integer responsiblePersonId,
+                                 @Param("warehouseId") Integer warehouseId);
 
     @Modifying
     @Query(value = """
@@ -88,13 +89,23 @@ public interface MaterialValueRepository extends JpaRepository<MaterialValue, In
     boolean existsMaterialValue(@Param("id") Integer id);
 
     @Query(value = """
-            SELECT EXISTS(
-                SELECT 1 FROM material_values WHERE material_value_id = :id 
-                         and status <> 'DELETED' 
-                         and responsible_person_id = :responsiblePersonId
-            )
+            SELECT * FROM material_values
+            WHERE material_value_id = :id AND status <> 'DELETED'
+            FOR UPDATE
             """, nativeQuery = true)
-    boolean existsMaterialValueAndResponsiblePersonId(@Param("id") Integer id, @Param("responsiblePersonId") Integer responsiblePersonId);
+    Optional<MaterialValue> lockActiveMaterialValue(@Param("id") Integer id);
+
+    @Modifying
+    @Query(value = """
+            UPDATE material_values SET warehouse_id = :warehouseId WHERE material_value_id = :id
+            """, nativeQuery = true)
+    void setWarehouse(@Param("id") Integer id, @Param("warehouseId") Integer warehouseId);
+
+    @Modifying
+    @Query(value = """
+            UPDATE material_values SET responsible_person_id = :personId WHERE material_value_id = :id
+            """, nativeQuery = true)
+    void setResponsiblePerson(@Param("id") Integer id, @Param("personId") Integer personId);
 
 
     @Query(value = """

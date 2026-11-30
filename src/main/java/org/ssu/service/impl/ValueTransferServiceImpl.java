@@ -1,9 +1,8 @@
 package org.ssu.service.impl;
 
 import org.ssu.dto.request.ValueTransferCreateRequest;
-import org.ssu.dto.request.ValueTransferPatchRequest;
-import org.ssu.dto.request.ValueTransferUpdateRequest;
 import org.ssu.dto.response.ValueTransferResponse;
+import org.ssu.entity.MaterialValue;
 import org.ssu.exception.BadRequestException;
 import org.ssu.exception.ResourceNotFoundException;
 import org.ssu.mapper.ValueTransferMapper;
@@ -47,31 +46,34 @@ public class ValueTransferServiceImpl implements ValueTransferService {
     @Override
     @Transactional
     public ValueTransferResponse create(ValueTransferCreateRequest request) {
-        validateResponsiblePersonExists(request.getFromResponsiblePersonId());
-        validateResponsiblePersonExists(request.getToResponsiblePersonId());
-        validateMaterialValueExists(request.getMaterialValueId(), request.getFromResponsiblePersonId());
-        Integer id = valueTransferRepository.insertValueTransfer(
-                request.getFromResponsiblePersonId(), request.getToResponsiblePersonId(),
-                request.getMaterialValueId(), request.getDate() == null ? LocalDateTime.now() : request.getDate());
+        Integer sender = request.getFromResponsiblePersonId();
+        Integer recipient = request.getToResponsiblePersonId();
+        if (sender == null || recipient == null) {
+            throw new BadRequestException("Укажите отправителя и получателя.");
+        }
+        if (sender.equals(recipient)) {
+            throw new BadRequestException("Отправитель и получатель должны быть разными ответственными лицами.");
+        }
+        validateResponsiblePersonExists(sender);
+        validateResponsiblePersonExists(recipient);
+
+        MaterialValue value = materialValueRepository.lockActiveMaterialValue(request.getMaterialValueId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Материальная ценность с ID " + request.getMaterialValueId() + " не найдена."));
+        if (!sender.equals(value.getResponsiblePersonId())) {
+            throw new ResourceNotFoundException("Ответственное лицо с ID " + sender
+                    + " не числится ответственным за материальную ценность с ID " + value.getId() + ".");
+        }
+
+        Integer id = valueTransferRepository.insertValueTransfer(sender, recipient, value.getId(),
+                request.getDate() == null ? LocalDateTime.now() : request.getDate());
+        materialValueRepository.setResponsiblePerson(value.getId(), recipient);
         return getById(id);
     }
 
     private void validateResponsiblePersonExists(Integer responsiblePersonId) {
-        if (responsiblePersonId != null && !responsiblePersonRepository.existsResponsiblePerson(responsiblePersonId)) {
+        if (!responsiblePersonRepository.existsResponsiblePerson(responsiblePersonId)) {
             throw new ResourceNotFoundException("Ответственное лицо с ID " + responsiblePersonId + " не найдено.");
-        }
-    }
-
-    private void validateMaterialValueExists(Integer materialValueId, Integer responsiblePersonId) {
-        if (!materialValueRepository.existsMaterialValueAndResponsiblePersonId(materialValueId, responsiblePersonId)) {
-            if (materialValueRepository.existsMaterialValue(materialValueId)) {
-                String message = responsiblePersonId == null
-                        ? "Укажите отправителя (fromResponsiblePersonId) для материальной ценности с ID " + materialValueId + "."
-                        : "Ответственное лицо с ID " + responsiblePersonId
-                                + " не числится ответственным за материальную ценность с ID " + materialValueId + ".";
-                throw new ResourceNotFoundException(message);
-            }
-            throw new ResourceNotFoundException("Материальная ценность с ID " + materialValueId + " не найдена.");
         }
     }
 }

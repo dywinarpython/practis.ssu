@@ -1,9 +1,8 @@
 package org.ssu.service.impl;
 
 import org.ssu.dto.request.MovementCreateRequest;
-import org.ssu.dto.request.MovementPatchRequest;
-import org.ssu.dto.request.MovementUpdateRequest;
 import org.ssu.dto.response.MovementResponse;
+import org.ssu.entity.MaterialValue;
 import org.ssu.enums.MovementStatus;
 import org.ssu.enums.MovementType;
 import org.ssu.exception.ResourceNotFoundException;
@@ -17,7 +16,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -48,15 +46,31 @@ public class MovementServiceImpl implements MovementService {
     @Override
     @Transactional
     public MovementResponse create(MovementCreateRequest request) {
-        validateWarehouseExists(request.getWarehouseId());
-        validateMaterialValueExists(request.getMaterialValueId());
+        Integer destination = request.getWarehouseId();
+        validateWarehouseExists(destination);
+        MaterialValue value = materialValueRepository.lockActiveMaterialValue(request.getMaterialValueId())
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Материальная ценность с ID " + request.getMaterialValueId() + " не найдена."));
 
-        Integer id = movementRepository.insertMovement(
-                request.getWarehouseId(),
-                request.getMovementType().name(),
-                request.getStatus().name(),
-                request.getDate(),
-                request.getMaterialValueId());
+        Integer source = value.getWarehouseId();
+        if (source == null) {
+            source = movementRepository.findLastArrivalWarehouse(value.getId()).orElse(null);
+        }
+
+        boolean warehouseChanged = source != null && !source.equals(destination);
+        Integer id;
+        if (warehouseChanged) {
+            Integer departureId = insertMovement(request, source, MovementType.OUTGOING);
+            Integer arrivalId = insertMovement(request, destination, MovementType.INCOMING);
+            id = request.getMovementType() == MovementType.OUTGOING ? departureId : arrivalId;
+        } else {
+            id = insertMovement(request, destination, request.getMovementType());
+        }
+
+        boolean firstArrival = value.getWarehouseId() == null && request.getMovementType() == MovementType.INCOMING;
+        if (request.getStatus() == MovementStatus.COMPLETED && (warehouseChanged || firstArrival)) {
+            materialValueRepository.setWarehouse(value.getId(), destination);
+        }
         return getById(id);
     }
 
@@ -66,9 +80,8 @@ public class MovementServiceImpl implements MovementService {
         }
     }
 
-    private void validateMaterialValueExists(Integer materialValueId) {
-        if (!materialValueRepository.existsMaterialValue(materialValueId)) {
-            throw new ResourceNotFoundException("Материальная ценность с ID " + materialValueId + " не найдена.");
-        }
+    private Integer insertMovement(MovementCreateRequest request, Integer warehouseId, MovementType type) {
+        return movementRepository.insertMovement(warehouseId, type.name(), request.getStatus().name(),
+                request.getDate(), request.getMaterialValueId());
     }
 }

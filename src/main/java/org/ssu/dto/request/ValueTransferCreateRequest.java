@@ -19,17 +19,19 @@ import java.time.LocalDateTime;
 @Schema(name = "ValueTransferCreateRequest", description = "Payload to create a value transfer")
 public class ValueTransferCreateRequest {
 
-    @Schema(description = "Sender responsible person id (optional)", example = "1")
+    @NotNull
+    @Schema(description = "Sender responsible person id", example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer fromResponsiblePersonId;
 
-    @Schema(description = "Recipient responsible person id (optional)", example = "2")
+    @NotNull
+    @Schema(description = "Recipient responsible person id", example = "2", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer toResponsiblePersonId;
 
     @NotNull
     @Schema(description = "Material value id", example = "1", requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer materialValueId;
 
-    @Schema(description = "Transfer date and time", example = "2026-09-23T17:00:00", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "Transfer date and time (defaults to the current time)", example = "2026-09-23T17:00:00")
     private LocalDateTime date;
 
     @AssertTrue(message = "fromResponsiblePersonId and toResponsiblePersonId must not be the same")

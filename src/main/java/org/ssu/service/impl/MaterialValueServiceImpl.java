@@ -61,7 +61,7 @@ public class MaterialValueServiceImpl implements MaterialValueService {
 
         Integer id = materialValueRepository.insertMaterialValue(
                 request.getName(), request.getCategory(), request.getCost(), EntityStatus.ACTIVE.toString(),
-                request.getCondition(), request.getResponsiblePersonId());
+                request.getCondition(), request.getResponsiblePersonId(), request.getWarehouseId());
 
         movementRepository.insertMovement(request.getWarehouseId(),
                 MovementType.INCOMING.toString(), MovementStatus.COMPLETED.toString(), LocalDateTime.now(), id);
